@@ -1,12 +1,4 @@
-"""
-drift.py — PSI (Population Stability Index) calculation for MP033.
 
-Owner: Kabir Nagdev (monitoring track)
-
-Computes PSI between cleaned train.csv and later.csv for every numeric feature.
-Uses 10 bins with consistent edges derived from the reference (train) distribution.
-Handles zero proportions safely to avoid log-zero / division-by-zero errors.
-"""
 
 from __future__ import annotations
 
@@ -16,9 +8,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-# ---------------------------------------------------------------------------
-# Project paths
-# ---------------------------------------------------------------------------
 ROOT_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -38,9 +27,6 @@ N_BINS = 10
 EPSILON = 1e-6  # small floor to avoid log(0)
 
 
-# ---------------------------------------------------------------------------
-# Core PSI helpers
-# ---------------------------------------------------------------------------
 
 def _safe_proportions(counts: np.ndarray) -> np.ndarray:
     """Convert bin counts to proportions, flooring at EPSILON to avoid log-zero."""
