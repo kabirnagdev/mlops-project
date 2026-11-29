@@ -108,36 +108,35 @@ def run_temporal_retraining(
             ROOT_DIR / "data" / "later.csv",
         )
 
-    # ---- 1. Load & clean training data ----
+  
     df_train_raw = load_dataset(train_path)
     df_train = clean_training_data(df_train_raw)
 
-    # ---- 2. Temporal split of later.csv ----
     retrain_split, check_set = _split_later_temporal(later_path)
     print(f"  later.csv split: retrain={len(retrain_split)} rows | check={len(check_set)} rows")
 
-    # ---- 3. Prepare check-set features / labels ----
+  
     X_check = check_set[FEATURE_COLS]
     y_check = check_set[TARGET]
 
-    # ---- 4. Build / use v1 ----
+# build v1
     if v1_model is None:
         print("  Training v1 on cleaned train.csv only...")
         v1_model = _build_pipeline()
         v1_model.fit(df_train[FEATURE_COLS], df_train[TARGET])
 
-    # ---- 5. Evaluate v1 on check set ----
+#eval v1
     preds_v1 = v1_model.predict(X_check)
     mae_v1 = float(round(mean_absolute_error(y_check, preds_v1), 4))
     print(f"  v1 MAE on check set: {mae_v1:.4f}")
 
-    # ---- 6. Build v2: train.csv + retrain_split ----
+#build v2 
     print("  Training v2 on cleaned train.csv + first 70% of later.csv...")
     df_v2 = pd.concat(
         [df_train, retrain_split],
         ignore_index=True,
     )
-    # later.csv is already clean — no sentinel / duplicate issues per PROBLEM.md
+
     X_v2_train = df_v2[FEATURE_COLS]
     y_v2_train = df_v2[TARGET]
 
@@ -145,12 +144,12 @@ def run_temporal_retraining(
     v2_model.fit(X_v2_train, y_v2_train)
     print(f"  v2 trained on {len(X_v2_train)} rows total")
 
-    # ---- 7. Evaluate v2 on the same check set ----
+#eval v2
     preds_v2 = v2_model.predict(X_check)
     mae_v2 = float(round(mean_absolute_error(y_check, preds_v2), 4))
     print(f"  v2 MAE on check set: {mae_v2:.4f}")
 
-    # ---- 8. Promotion decision ----
+#prom
     improvement_pct = ((mae_v1 - mae_v2) / mae_v1) * 100
     print(f"  Improvement: {improvement_pct:.2f}%  (threshold: {PROMOTION_THRESHOLD_PCT}%)")
 
@@ -165,7 +164,7 @@ def run_temporal_retraining(
         champion_model = v1_model
         print(f"  Decision: RETAIN v1 — {decision}")
 
-    # ---- 9. Save models ----
+ #save model
     models_dir = ROOT_DIR / "models"
     models_dir.mkdir(parents=True, exist_ok=True)
 
