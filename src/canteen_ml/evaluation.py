@@ -1,15 +1,3 @@
-"""
-evaluation.py — Group-wise MAE evaluation for MP033.
-
-Owner: Kabir Nagdev (monitoring track)
-
-Computes v1 MAE on later.csv separately for every block value
-(A-Block, B-Block, Hostel) to identify the worst-served group.
-
-Does NOT use the pre-saved model.joblib (which was pickled with a different
-sklearn version). Instead it re-trains v1 on cleaned train.csv using the
-same hyperparameters as params.yaml, then evaluates on later.csv.
-"""
 
 from __future__ import annotations
 
